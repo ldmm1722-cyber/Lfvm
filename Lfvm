@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Guia Interativo</title>
+    <style>
+        :root {
+            --cor-principal: #8B6B47;
+            --cor-destaque: #D4A574;
+            --cor-fundo: #FEFAF5;
+            --cor-boxes: #F5EDE3;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Georgia', serif; background-color: var(--cor-fundo); color: #333; line-height: 1.7; }
+
+        .container { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+
+        .sidebar {
+            background-color: var(--cor-principal);
+            color: white;
+            padding: 40px 25px;
+            overflow-y: auto;
+            position: fixed;
+            width: 280px;
+            height: 100vh;
+            border-right: 3px solid var(--cor-destaque);
+        }
+
+        .sidebar h1 { font-size: 1.5em; margin-bottom: 30px; border-bottom: 2px solid var(--cor-destaque); padding-bottom: 15px; }
+
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin-bottom: 12px; }
+        .sidebar a { color: white; text-decoration: none; display: block; padding: 10px 12px; border-radius: 4px; cursor: pointer; }
+        .sidebar a:hover { background-color: rgba(212, 165, 116, 0.3); }
+        .sidebar a.ativo { background-color: var(--cor-destaque); font-weight: bold; }
+
+        .conteudo { margin-left: 280px; padding: 50px 60px; max-width: 900px; }
+
+        .header { text-align: center; margin-bottom: 50px; padding-bottom: 30px; border-bottom: 2px solid var(--cor-destaque); }
+        .header h1 { font-size: 2.5em; color: var(--cor-principal); margin-bottom: 15px; }
+        .header p { font-size: 1.1em; color: var(--cor-destaque); font-style: italic; }
+
+        .secao { display: none; }
+        .secao.ativa { display: block; animation: fadeIn 0.5s; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .secao h2 { font-size: 2em; color: var(--cor-principal); margin-top: 40px; margin-bottom: 20px; border-left: 5px solid var(--cor-destaque); padding-left: 15px; }
+        .secao h3 { font-size: 1.3em; color: var(--cor-destaque); margin-top: 30px; margin-bottom: 15px; }
+        .secao p { margin-bottom: 15px; }
+
+        .box { background-color: var(--cor-boxes); border-left: 5px solid var(--cor-destaque); padding: 20px 25px; margin: 25px 0; border-radius: 4px; }
+        .box h4 { margin-bottom: 10px; color: var(--cor-principal); font-weight: bold; }
+
+        .box.dica { border-left-color: #A8D5BA; }
+        .box.importante { border-left-color: #D4A574; }
+        .box.exercicio { border-left-color: #C8A7D8; }
+
+        .secao ul { margin-left: 25px; margin-bottom: 20px; }
+        .secao li { margin-bottom: 10px; }
+
+        .acordiao { margin: 15px 0; border: 1px solid var(--cor-boxes); border-radius: 4px; }
+        .acordiao-titulo { background-color: var(--cor-boxes); padding: 15px 20px; cursor: pointer; display: flex; justify-content: space-between; }
+        .acordiao-titulo:hover { background-color: #E8D4C0; }
+        .acordiao-titulo.ativo { background-color: var(--cor-destaque); color: white; }
+        .acordiao-conteudo { display: none; padding: 20px; background-color: rgba(212, 165, 116, 0.1); }
+        .acordiao-conteudo.ativo { display: block; }
+
+        .abas-botoes { display: flex; gap: 10px; border-bottom: 2px solid var(--cor-boxes); margin-bottom: 0; }
+        .aba-botao { background: none; border: none; padding: 12px 20px; cursor: pointer; color: #333; border-bottom: 3px solid transparent; }
+        .aba-botao.ativa { color: var(--cor-principal); border-bottom-color: var(--cor-destaque); font-weight: bold; }
+        .aba-conteudo { display: none; padding: 20px 0; }
+        .aba-conteudo.ativo { display: block; }
+
+        .checklist { list-style: none; margin: 20px 0; }
+        .checklist li { display: flex; align-items: center; padding: 12px; background-color: var(--cor-boxes); margin-bottom: 8px; border-radius: 4px; cursor: pointer; }
+        .checklist input { margin-right: 12px; width: 18px; height: 18px; }
+
+        .progresso-bar { background-color: var(--cor-boxes); height: 6px; border-radius: 3px; margin-bottom: 30px; overflow: hidden; }
+        .progresso { background-color: var(--cor-destaque); height: 100%; transition: width 0.3s; }
+
+        .nav-botoes { display: flex; justify-content: space-between; margin-top: 50px; padding-top: 30px; border-top: 2px solid var(--cor-destaque); }
+        .botao { background-color: var(--cor-principal); color: white; padding: 12px 25px; border: none; border-radius: 4px; cursor: pointer; font-size: 1em; }
+        .botao:hover { background-color: var(--cor-destaque); }
+        .botao:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+            .sidebar { width: 100%; height: auto; position: relative; }
+            .conteudo { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <h1>Índice</h1>
+            <ul id="indice"></ul>
+        </aside>
+
+        <main class="conteudo">
+            <div class="progresso-bar">
+                <div class="progresso" id="progresso"></div>
+            </div>
+
+            <div class="header">
+                <h1>Título do Teu Guia</h1>
+                <p>Subtítulo ou descrição breve</p>
+            </div>
+
+            <!-- SECÇÃO 1 -->
+            <section class="secao ativa" data-secao="1">
+                <h2>1. Introdução</h2>
+                <p>Este é o template que podes reutilizar. Substitui este conteúdo pelos teus próprios textos.</p>
+                
+                <div class="box importante">
+                    <h4>⭐ Como usar este template</h4>
+                    <p>Mantém a estrutura HTML e muda apenas o conteúdo (texto, títulos, etc).</p>
+                </div>
+
+                <h3>Características:</h3>
+                <ul>
+                    <li><strong>Sidebar navegável</strong> - Clica para saltar entre secções</li>
+                    <li><strong>Boxes de destaque</strong> - Para dicas e pontos importantes</li>
+                    <li><strong>Acordiões</strong> - Para expandir/colapsar conteúdo</li>
+                    <li><strong>Abas</strong> - Para organizar conteúdo em grupos</li>
+                    <li><strong>Checklists</strong> - Para tarefas práticas</li>
+                </ul>
+            </section>
+
+            <!-- SECÇÃO 2 -->
+            <section class="secao" data-secao="2">
+                <h2>2. Perguntas Frequentes</h2>
+                <p>Clica nos títulos para expandir/colapsar:</p>
+
+                <div class="acordiao">
+                    <div class="acordiao-titulo">
+                        <span>Como personalizar as cores?</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="acordiao-conteudo">
+                        <p>Vai ao topo do CSS e procura <code>:root { --cor-principal: ... }</code>. Muda os códigos de cor (hex) para os que preferires.</p>
+                    </div>
+                </div>
+
+                <div class="acordiao">
+                    <div class="acordiao-titulo">
+                        <span>Como adiciono mais secções?</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="acordiao-conteudo">
+                        <p>Copia uma secção inteira e cola embaixo. Muda o <code>data-secao</code> para o número seguinte. Depois copia também o link no sidebar.</p>
+                    </div>
+                </div>
+
+                <div class="acordiao">
+                    <div class="acordiao-titulo">
+                        <span>Como coloco vídeos?</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="acordiao-conteudo">
+                        <p>Usa um iframe do YouTube. Exemplo: <code>&lt;iframe src="https://www.youtube.com/embed/ID"&gt;&lt;/iframe&gt;</code></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECÇÃO 3 -->
+            <section class="secao" data-secao="3">
+                <h2>3. Usando Abas</h2>
+                <p>As abas são úteis para organizar conteúdo:</p>
+
+                <div class="abas-botoes">
+                    <button class="aba-botao ativa" onclick="abrirAba(event, 'aba1')">Método 1</button>
+                    <button class="aba-botao" onclick="abrirAba(event, 'aba2')">Método 2</button>
+                    <button class="aba-botao" onclick="abrirAba(event, 'aba3')">Método 3</button>
+                </div>
+
+                <div id="aba1" class="aba-conteudo ativo">
+                    <h3>Primeiro Método</h3>
+                    <p>Descreve o primeiro método aqui. Podes incluir listas, parágrafos, tudo.</p>
+                </div>
+
+                <div id="aba2" class="aba-conteudo">
+                    <h3>Segundo Método</h3>
+                    <p>Aqui vai o segundo método. Os utilizadores clicam nos botões para trocar entre abas.</p>
+                </div>
+
+                <div id="aba3" class="aba-conteudo">
+                    <h3>Terceiro Método</h3>
+                    <p>O terceiro método com todos os detalhes que precisas.</p>
+                </div>
+            </section>
+
+            <!-- SECÇÃO 4 -->
+            <section class="secao" data-secao="4">
+                <h2>4. Exercício Prático</h2>
+                <p>Completa estes passos:</p>
+
+                <div class="box exercicio">
+                    <h4>🔄 Exercício Prático</h4>
+                    <p>Siga os passos abaixo nesta ordem:</p>
+                </div>
+
+                <ul class="checklist">
+                    <li>
+                        <input type="checkbox">
+                        <span>Primeiro passo do exercício</span>
+                    </li>
+                    <li>
+                        <input type="checkbox">
+                        <span>Segundo passo do exercício</span>
+                    </li>
+                    <li>
+                        <input type="checkbox">
+                        <span>Terceiro passo do exercício</span>
+                    </li>
+                    <li>
+                        <input type="checkbox">
+                        <span>Reflecte sobre o que aprendeste</span>
+                    </li>
+                </ul>
+
+                <div class="box dica">
+                    <h4>💡 Dica Prática</h4>
+                    <p>Faz este exercício num local tranquilo. Tira pelo menos 20 minutos.</p>
+                </div>
+            </section>
+
+            <!-- SECÇÃO 5 -->
+            <section class="secao" data-secao="5">
+                <h2>5. Conclusão</h2>
+                <p>Parabéns por completares este guia!</p>
+
+                <div class="box importante">
+                    <h4>⭐ Próximos Passos</h4>
+                    <p>Agora que entendes a estrutura, adapta este template com os teus próprios conteúdos. Começa a substituir os textos pelos teus!</p>
+                </div>
+            </section>
+
+            <div class="nav-botoes">
+                <button class="botao" onclick="secaoAnterior()" id="btnAnterior">← Anterior</button>
+                <button class="botao" onclick="proximaSecao()" id="btnProxima">Próxima →</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const TOTAL_SECOES = 5;
+        let secaoAtual = 1;
+
+        function construirIndice() {
+            const indice = document.getElementById('indice');
+            const secoes = document.querySelectorAll('.secao h2');
+            
+            secoes.forEach((titulo, index) => {
+                const numeroSecao = index + 1;
+                const li = document.createElement('li');
+                const link = document.createElement('a');
+                
+                link.textContent = titulo.textContent;
+                link.className = numeroSecao === 1 ? 'ativo' : '';
+                link.onclick = (e) => {
+                    e.preventDefault();
+                    irParaSecao(numeroSecao);
+                };
+                
+                li.appendChild(link);
+                indice.appendChild(li);
+            });
+        }
+
+        function irParaSecao(numero) {
+            document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
+            document.querySelector(`.secao[data-secao="${numero}"]`).classList.add('ativa');
+            
+            document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('ativo'));
+            document.querySelectorAll('.sidebar a')[numero - 1].classList.add('ativo');
+            
+            secaoAtual = numero;
+            document.getElementById('btnAnterior').disabled = numero === 1;
+            document.getElementById('btnProxima').disabled = numero === TOTAL_SECOES;
+            
+            const percentual = (numero / TOTAL_SECOES) * 100;
+            document.getElementById('progresso').style.width = percentual + '%';
+        }
+
+        function proximaSecao() {
+            if (secaoAtual < TOTAL_SECOES) irParaSecao(secaoAtual + 1);
+        }
+
+        function secaoAnterior() {
+            if (secaoAtual > 1) irParaSecao(secaoAtual - 1);
+        }
+
+        function abrirAba(evt, abaId) {
+            document.querySelectorAll('.aba-conteudo').forEach(a => a.classList.remove('ativo'));
+            document.querySelectorAll('.aba-botao').forEach(b => b.classList.remove('ativa'));
+            document.getElementById(abaId).classList.add('ativo');
+            evt.currentTarget.classList.add('ativa');
+        }
+
+        document.querySelectorAll('.acordiao-titulo').forEach(titulo => {
+            titulo.onclick = function() {
+                this.classList.toggle('ativo');
+                this.nextElementSibling.classList.toggle('ativo');
+            };
+        });
+
+        document.addEventListener('DOMContentLoaded', construirIndice);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') proximaSecao();
+            if (e.key === 'ArrowLeft') secaoAnterior();
+        });
+    </script>
+</body>
+</html>
